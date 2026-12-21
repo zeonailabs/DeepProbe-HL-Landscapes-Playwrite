@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>ZeonAI Test Report — 12/9/2026, 10:19:07 PM</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:#12131a;color:#cdd6f4;font-size:14px;line-height:1.5}
+a{color:#89b4fa;text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ── TOP BAR ── */
+.topbar{position:sticky;top:0;z-index:200;background:#1e1e2e;
+  border-bottom:1px solid #313244;padding:8px 20px;
+  display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.search-wrap{position:relative;flex:0 0 220px}
+.search-wrap input{width:100%;background:#181825;border:1px solid #313244;
+  border-radius:6px;padding:6px 12px 6px 30px;color:#cdd6f4;font-size:13px;outline:none}
+.search-wrap input:focus{border-color:#89b4fa}
+.search-wrap::before{content:'🔍';position:absolute;left:8px;top:50%;
+  transform:translateY(-50%);font-size:11px;opacity:.5}
+.tab{padding:5px 12px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:500;
+  border:1px solid transparent;background:transparent;color:#6c7086;transition:all .12s;
+  white-space:nowrap}
+.tab:hover{background:#181825;color:#cdd6f4}
+.tab.active{background:#181825;border-color:#313244;color:#cdd6f4}
+.tab .cnt{display:inline-block;background:#313244;border-radius:10px;
+  padding:1px 6px;font-size:11px;margin-left:4px;font-weight:700}
+.tab.t-pass .cnt{background:#1e3a2f;color:#a6e3a1}
+.tab.t-fail .cnt{background:#3a1e1e;color:#f38ba8}
+.tab.t-flaky .cnt{background:#1e2a3a;color:#89b4fa}
+.tab.t-skip .cnt{background:#3a3a1e;color:#f9e2af}
+.topbar-right{font-size:11px;color:#45475a}
+
+/* ── CONTENT ── */
+.content{max-width:1100px;margin:0 auto;padding:16px 20px;
+  display:flex;flex-direction:column;gap:6px}
+
+/* ── TEST CARD ── */
+.test-card{background:#1e1e2e;border-radius:8px;
+  border:1px solid #313244;border-left:4px solid #45475a;overflow:hidden}
+.test-card.pass{border-left-color:#a6e3a1}
+.test-card.fail{border-left-color:#f38ba8}
+.test-card.skip{border-left-color:#fab387}
+
+/* Card header row */
+.tc-hdr{display:flex;align-items:center;gap:10px;padding:12px 16px;
+  cursor:pointer;user-select:none;transition:background .1s}
+.tc-hdr:hover{background:#252535}
+.tc-icon{font-size:15px;flex-shrink:0;width:18px;text-align:center}
+.tc-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.tc-name{font-weight:600;font-size:14px;color:#cdd6f4}
+.tc-file{font-size:11px;color:#6c7086}
+.tc-badge{background:#1a3a5c;color:#89b4fa;font-size:11px;font-weight:700;
+  padding:2px 8px;border-radius:12px;flex-shrink:0}
+.tc-dur{font-size:12px;color:#6c7086;flex-shrink:0;min-width:45px;text-align:right}
+.tc-arr{font-size:16px;color:#45475a;flex-shrink:0;transition:transform .2s;padding:0 2px;line-height:1}
+.tc-arr.open{transform:rotate(90deg)}
+
+/* Card body */
+.tc-body{display:none;border-top:1px solid #313244}
+
+/* ── DETAIL HEADER ── */
+.det-hdr{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;
+  padding:16px 20px 10px;gap:8px;flex-wrap:wrap;text-align:left}
+.det-title{font-size:20px;font-weight:700;color:#cdd6f4;margin-bottom:4px}
+.det-file{font-size:12px;color:#89b4fa;cursor:pointer}
+.det-right{display:flex;align-items:center;justify-content:flex-start;gap:8px;flex-shrink:0;flex-wrap:wrap}
+.det-sep{color:#45475a}
+.det-dur{font-size:13px;color:#6c7086}
+
+/* ── RUN TABS ── */
+.run-tabs-row{padding:0 20px 12px;display:flex;justify-content:flex-start;gap:8px}
+.run-tab{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;
+  border-radius:4px;font-size:13px;font-weight:600;
+  border:1px solid #313244;background:#181825;color:#6c7086}
+.rt-pass{border-color:#a6e3a1;background:#1e3a2f;color:#a6e3a1}
+.rt-fail{border-color:#f38ba8;background:#3a1e1e;color:#f38ba8}
+.rt-skip{border-color:#fab387;background:#2d1e0e;color:#fab387}
+
+/* ── SECTIONS ── */
+.pw-section{margin:0 12px 6px;border:1px solid #313244;border-radius:6px;overflow:hidden}
+.pw-sec-hdr{display:flex;align-items:center;gap:8px;padding:10px 16px;
+  font-weight:600;font-size:13px;color:#a6adc8;cursor:pointer;user-select:none;
+  background:#181825;border-bottom:1px solid #313244;transition:background .1s}
+.pw-sec-hdr:hover{background:#1e1e2e}
+.pw-sec-hdr .sec-chev{font-size:16px;line-height:1;color:#45475a;
+  display:inline-block;transition:transform .2s}
+.pw-sec-hdr.closed .sec-chev{transform:rotate(-90deg)}
+.pw-sec-body{background:#181825}
+
+/* ── ERRORS ── */
+.err-msg-box{display:flex;align-items:flex-start;justify-content:space-between;
+  padding:12px 16px;gap:12px;flex-wrap:wrap;background:#1e1e2e;
+  border-bottom:1px solid #313244}
+.err-msg-text{font-family:'JetBrains Mono','Cascadia Code','Fira Code',monospace;
+  font-size:12px;color:#cdd6f4;flex:1;white-space:pre-wrap;word-break:break-word;
+  line-height:1.6}
+.copy-prompt-btn{flex-shrink:0;padding:4px 12px;font-size:12px;border-radius:4px;
+  border:1px solid #45475a;background:#313244;color:#cdd6f4;cursor:pointer;
+  align-self:flex-start}
+.copy-prompt-btn:hover{background:#45475a}
+.err-stack{padding:8px 16px;font-size:11px;color:#6c7086;
+  font-family:'JetBrains Mono',monospace;background:#12131a;
+  white-space:pre-wrap;word-break:break-all;border-top:1px solid #21262d}
+
+/* ── CODE BLOCKS ── */
+.code-block{border-top:1px solid #21262d;background:#0d1117;overflow:hidden}
+.code-hdr{display:flex;align-items:center;justify-content:space-between;
+  padding:5px 12px;background:#161b22;border-bottom:1px solid #21262d}
+.code-hdr-file{font-size:11px;color:#6c7086;font-family:'JetBrains Mono',monospace}
+.copy-btn{padding:2px 10px;font-size:11px;border-radius:3px;
+  border:1px solid #30363d;background:#161b22;color:#8b949e;cursor:pointer}
+.copy-btn:hover{background:#1c2128}
+.code-tbl{width:100%;border-collapse:collapse;
+  font-family:'JetBrains Mono','Cascadia Code','Fira Code',monospace;
+  font-size:12px;line-height:1.7}
+.code-tbl tr:hover td{background:rgba(255,255,255,.03)}
+.code-tbl tr.err-ln td{background:rgba(243,139,168,.07)}
+.lnum{padding:0 10px 0 12px;color:#3d444d;text-align:right;user-select:none;
+  vertical-align:top;white-space:nowrap;min-width:38px;
+  border-right:1px solid #21262d}
+.larr{padding:0 4px;vertical-align:top;width:18px;text-align:center}
+.err-arr{color:#f38ba8;font-size:14px;font-weight:900;line-height:1.7}
+.no-arr{color:transparent}
+.lcode{padding:0 16px 0 6px;color:#e6edf3;white-space:pre;
+  overflow:hidden;text-overflow:ellipsis}
+.code-tbl tr.err-ln .lnum{color:#f38ba8}
+.code-tbl tr.err-ln .lcode{color:#ffc8d3}
+
+/* ── STEPS ── */
+.steps-list{padding:4px 0}
+.step-wrap{border-bottom:1px solid #1a1a2e}
+.step-wrap:last-child{border-bottom:none}
+.step-row{display:flex;align-items:center;gap:7px;padding:7px 16px 7px 0;
+  cursor:pointer;font-size:13px;min-height:36px;transition:background .08s}
+.step-row:hover{background:#252535}
+.chev{font-size:14px;color:#45475a;flex-shrink:0;transition:transform .15s;
+  width:14px;text-align:center;line-height:1}
+.chev.open{transform:rotate(90deg)}
+.chev-leaf{font-size:14px;color:#313244;flex-shrink:0;width:14px;
+  text-align:center;line-height:1;opacity:.5}
+.ic-pass{color:#a6e3a1;font-size:13px;flex-shrink:0}
+.ic-fail{color:#f38ba8;font-size:13px;flex-shrink:0}
+.ic-skip{color:#fab387;font-size:13px;flex-shrink:0}
+.step-ttl{flex:1;color:#cdd6f4;word-break:break-word}
+.step-loc{color:#6c7086;font-size:11px;flex-shrink:0;margin-left:4px;white-space:nowrap}
+.step-dur{font-size:11px;color:#45475a;flex-shrink:0;
+  min-width:40px;text-align:right;padding-right:16px}
+.step-code{display:none;margin-left:14px;border-top:1px solid #1a1a2e}
+.step-kids{display:none}
+
+/* ── MEDIA ── */
+.media-item{padding:12px 16px}
+.screenshot-img{max-width:100%;border-radius:4px;border:1px solid #313244;
+  box-shadow:0 2px 12px rgba(0,0,0,.5);max-height:500px;object-fit:contain;display:block}
+.video-player{max-width:100%;border-radius:4px;background:#000;
+  max-height:400px;display:block}
+.att-row{display:flex;align-items:center;gap:6px;padding:8px 16px;font-size:12px}
+.att-ico{opacity:.6}
+.att-link{color:#89b4fa;cursor:pointer}
+.att-link:hover{text-decoration:underline}
+.att-lbl{color:#6c7086}
+.no-steps{padding:12px 16px;font-size:12px;color:#45475a}
+footer{text-align:center;padding:24px;font-size:11px;color:#313244}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="search-wrap">
+    <input id="srch" placeholder="Search tests" oninput="doSearch(this.value)"/>
+  </div>
+  <button class="tab active" onclick="setTab('all',this)">All <span class="cnt">136</span></button>
+  <button class="tab t-pass" onclick="setTab('pass',this)">Passed <span class="cnt">0</span></button>
+  <button class="tab t-fail" onclick="setTab('fail',this)">× Failed <span class="cnt">0</span></button>
+  <button class="tab t-flaky" onclick="setTab('flaky',this)">Flaky <span class="cnt">0</span></button>
+  <button class="tab t-skip" onclick="setTab('skip',this)">Skipped <span class="cnt">136</span></button>
+  <span class="topbar-right">12/9/2026, 10:19:07 PM · 68.4s</span>
+</div>
+<div class="content" id="content">
+<div class="test-card" data-status="skip" id="TC0">
+  <div class="tc-hdr" onclick="togCard(0)">
+    <span class="ic-skip tc-icon">–</span>
+    <div class="tc-meta">
+      <span class="tc-name">Generated Test</span>
+      <span class="tc-file">RBAC/TC_AccessChange_RolePrivilege_TakesEffect.test.js:668</span>
+    </div>
+    <span class="tc-badge">chromium</span>
+    <span class="tc-dur">62.3s</span>
+    <span class="tc-arr" id="TA0">›</span>
+  </div>
+  <div class="tc-body" id="TB0">
+    <div class="det-hdr">
+      <div>
+        <h2 class="det-title">Generated Test</h2>
+        <span class="det-file">RBAC/TC_AccessChange_RolePrivilege_TakesEffect.test.js:668</span>
+      </div>
+      <div class="det-right">
+        <span class="tc-badge">chromium</span>
+        <span class="det-sep">|</span>
+        <span class="det-dur">62.3s</span>
+      </div>
+    </div>
+    <div class="run-tabs-row">
+      <div class="run-tab rt-skip"><span>✗</span> Run</div>
+    </div>
+    
+    
+<div class="pw-section">
+  <div class="pw-sec-hdr open" onclick="togSec('STP0',this)"><span class="sec-chev">⌄</span> Test Steps</div>
+  <div class="pw-sec-body" id="STP0">
+    <div class="steps-list"><div class="step-wrap">
+  <div class="step-row" style="padding-left:36px" onclick="togCode('C1',this,event)">
+    <span class="chev-leaf">›</span>
+    <span class="ic-fail">✗</span>
+    <span class="step-ttl">Go to URL https://www.deepprobe-dev.zeonai.com/</span>
+    <span class="step-dur">62.2s</span>
+  </div>
+  <div class="step-code" id="C1"></div>
+</div></div>
+  </div>
+</div>
+    
+    
+<div class="pw-section">
+  <div class="pw-sec-hdr open" onclick="togSec('TRC0',this)"><span class="sec-chev">⌄</span> Traces</div>
+  <div class="pw-sec-body" id="TRC0"><div class="att-row">
+  <span class="att-ico">📄</span>
+  <span class="att-link" data-copy="npx playwright show-trace &quot;/home/hp/ZeonAI/orthocell-playwrite/test-results/RBAC-TC_AccessChange_RoleP-b1bf6--User-B-s-role-takes-effect-chromium/trace.zip&quot;" onclick="cpBtn(this,event)" title="Click to copy command">trace</span>
+</div></div>
+</div>
+    
+<div class="pw-section">
+  <div class="pw-sec-hdr open" onclick="togSec('VID0',this)"><span class="sec-chev">⌄</span> Videos</div>
+  <div class="pw-sec-body" id="VID0"><div class="media-item">
+  <video controls class="video-player"><source src="file:///home/hp/ZeonAI/orthocell-playwrite/test-results/RBAC-TC_AccessChange_RoleP-b1bf6--User-B-s-role-takes-effect-chromium/video.webm"/></video>
+  <div class="att-row"><span class="att-ico">📄</span><a href="file:///home/hp/ZeonAI/orthocell-playwrite/test-results/RBAC-TC_AccessChange_RoleP-b1bf6--User-B-s-role-takes-effect-chromium/video.webm" class="att-link" target="_blank">video</a></div>
+</div></div>
+</div>
+    
+<div class="pw-section">
+  <div class="pw-sec-hdr open" onclick="togSec('ATT0',this)"><span class="sec-chev">⌄</span> Attachments</div>
+  <div class="pw-sec-body" id="ATT0"><div class="att-row">
+  <span class="att-ico">📄</span>
+  <a href="file:///home/hp/ZeonAI/orthocell-playwrite/test-results/RBAC-TC_AccessChange_RoleP-b1bf6--User-B-s-role-takes-effect-chromium/error-context.md" class="att-link" target="_blank">error-context</a>
+</div></div>
+</div>
+    <div style="height:16px"></div>
+  </div>
+</div></div>
+<footer>ZeonAI Playwright Report · 12/9/2026, 10:19:07 PM</footer>
+<script>
+function togCard(i){
+  var b=document.getElementById('TB'+i),a=document.getElementById('TA'+i);
+  var open=b.style.display==='block';
+  b.style.display=open?'none':'block';
+  if(a) a.classList.toggle('open',!open);
+}
+function togStep(sid,cid,row,e){
+  e.stopPropagation();
+  var kids=document.getElementById(sid);
+  var code=document.getElementById(cid);
+  var ch=row.querySelector('.chev');
+  var open=kids.style.display==='block';
+  kids.style.display=open?'none':'block';
+  code.style.display=open?'none':'block';
+  if(ch) ch.classList.toggle('open',!open);
+}
+function togCode(cid,row,e){
+  e.stopPropagation();
+  var code=document.getElementById(cid);
+  var ch=row.querySelector('.chev-leaf');
+  var open=code.style.display==='block';
+  code.style.display=open?'none':'block';
+  if(ch) ch.style.opacity=open?'.5':'1';
+}
+function togSec(id,hdr){
+  var b=document.getElementById(id);
+  var open=b.style.display!=='none'&&b.style.display!=='';
+  b.style.display=open?'none':'block';
+  hdr.classList.toggle('closed',open);
+}
+function cpCode(btn,e){
+  e.stopPropagation();
+  var blk=btn.closest('.code-block');
+  if(!blk) return;
+  var text=Array.from(blk.querySelectorAll('.lcode'))
+    .map(function(td){return td.innerText||td.textContent||'';}).join('\n');
+  navigator.clipboard.writeText(text).then(function(){
+    btn.textContent='Copied!';
+    setTimeout(function(){btn.textContent='Copy';},1500);
+  });
+}
+function cpBtn(btn,e){
+  e.stopPropagation();
+  var text=btn.dataset.copy||'';
+  navigator.clipboard.writeText(text).then(function(){
+    var old=btn.textContent;
+    btn.textContent='Copied!';
+    setTimeout(function(){btn.textContent=old;},1500);
+  });
+}
+function setTab(t,btn){
+  document.querySelectorAll('.tab').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  document.querySelectorAll('.test-card').forEach(function(c){
+    c.style.display=(t==='all'||c.dataset.status===t)?'':'none';
+  });
+}
+function doSearch(q){
+  var lq=q.toLowerCase();
+  document.querySelectorAll('.test-card').forEach(function(c){
+    var f=c.querySelector('.tc-file');
+    var txt=f?f.textContent:'';
+    c.style.display=(!lq||txt.toLowerCase().includes(lq))?'':'none';
+  });
+}
+window.addEventListener('DOMContentLoaded',function(){
+  /* Auto-expand failed tests */
+  document.querySelectorAll('.test-card.fail').forEach(function(c){
+    var idx=c.id.replace('TC','');
+    var b=document.getElementById('TB'+idx),a=document.getElementById('TA'+idx);
+    if(b){b.style.display='block';if(a)a.classList.add('open');}
+  });
+});
+</script>
+</body>
+</html>

@@ -6,8 +6,6 @@ test-results/
 playwright-report/
 blob-report/
 playwright/.cache/
-_temp-results.json
-Reports/
 
 # Environment / secrets
 .env
