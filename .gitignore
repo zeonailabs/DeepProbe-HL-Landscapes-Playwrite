@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Playwright generated output (may contain credentials, screenshots, traces)
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+_temp-results.json
+Reports/
+
+# Environment / secrets
+.env
+.env.*
+*.pem
+storageState*.json
+auth*.json
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

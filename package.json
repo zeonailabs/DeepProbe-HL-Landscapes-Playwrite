@@ -1,0 +1,21 @@
+{
+  "name": "orthocell_p0",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "report:list": "node -e \"const fs=require('fs');const path=require('path');const reportDir=path.join(__dirname,'Reports');const files=fs.readdirSync(reportDir).filter(f=>f.endsWith('.html')).sort();console.log('Saved reports:');files.forEach((f,i)=>console.log((i+1)+'.  Reports/'+f));\"",
+    "test:rbac": "playwright test tests/RBAC --workers=1 --timeout=900000",
+    "test:rbac:headed": "playwright test tests/RBAC --workers=1 --timeout=900000 --headed",
+    "test:rbac:list": "playwright test tests/RBAC --list"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "playwright-slack-report": "^1.1.109"
+  }
+}
