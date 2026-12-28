@@ -10,6 +10,7 @@ playwright/.cache/
 # Environment / secrets
 .env
 .env.*
+!.env.example
 *.pem
 storageState*.json
 auth*.json

@@ -1,17 +1,15 @@
 'use strict';
 const fs   = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
+const { execSync, spawn } = require('child_process');
 
 /* ── ENTRY POINT ─────────────────────────────────────────────────── */
-module.exports = async function globalTeardown() {
+// Called by report-reporter.js after every reporter has finished, so the json reporter's
+// _temp-results.json is complete. (A globalTeardown runs before reporters write their files.)
+async function generateReport() {
   const jsonPath = path.join(process.cwd(), '_temp-results.json');
-  // The json reporter can still be flushing when this hook starts; poll briefly instead of checking once.
-  for (let waited = 0; !fs.existsSync(jsonPath) && waited < 5000; waited += 100) {
-    await new Promise((r) => setTimeout(r, 100));
-  }
   if (!fs.existsSync(jsonPath)) {
-    console.log('\n[Report] No results file found.');
+    console.log('\n[Report] No results file found (was the run started with --reporter? The report needs the json reporter from playwright.config.js).');
     return;
   }
   let data;
@@ -33,8 +31,28 @@ module.exports = async function globalTeardown() {
   try { fs.unlinkSync(jsonPath); } catch (_) {}
 
   console.log(`\n📄 Report saved → Reports/${fileName}`);
-  try { execSync(`xdg-open "${outFile}"`, { stdio: 'ignore' }); } catch (_) {}
-};
+  openInBrowser(outFile);
+}
+
+/** Opens the report in Chrome (falls back to the default browser). Set PW_REPORT_OPEN=0 to skip, e.g. on CI. */
+function openInBrowser(file) {
+  if (process.env.CI || process.env.PW_REPORT_OPEN === '0') return;
+  const candidates = process.platform === 'darwin'
+    ? [['open', ['-a', 'Google Chrome', file]], ['open', [file]]]
+    : process.platform === 'win32'
+      ? [['cmd', ['/c', 'start', 'chrome', file]], ['cmd', ['/c', 'start', '', file]]]
+      : [['google-chrome', [file]], ['google-chrome-stable', [file]], ['chromium', [file]], ['xdg-open', [file]]];
+  for (const [cmd, args] of candidates) {
+    try {
+      if (process.platform !== 'win32' && cmd !== 'open') execSync(`command -v ${cmd}`, { stdio: 'ignore' });
+      const child = spawn(cmd, args, { detached: true, stdio: 'ignore' });
+      child.unref();
+      return;
+    } catch (_) { /* try the next one */ }
+  }
+}
+
+module.exports = { generateReport };
 
 /* ── UTILITIES ───────────────────────────────────────────────────── */
 function esc(s) {
@@ -274,6 +292,11 @@ function buildHTML(data) {
     const absSpecFile = resolveSpecFile(specFileRel);
     const fileShort   = specFileRel;
     const fileRef     = spec.line ? `${fileShort}:${spec.line}` : fileShort;
+    const testTitle   = spec.title || 'Untitled test';
+    const notes       = ((test && test.annotations) || []).filter(a => a && a.description);
+    const notesHtml   = notes.length
+      ? `<div class="tc-notes">${notes.map(a => `<span class="tc-note tc-note-${esc(a.type)}">${esc(a.type)}: ${esc(a.description)}</span>`).join('')}</div>`
+      : '';
 
     /* ── ERRORS SECTION ── */
     const err = result.error || (result.errors && result.errors[0]);
@@ -397,7 +420,7 @@ function buildHTML(data) {
   <div class="tc-hdr" onclick="togCard(${idx})">
     <span class="${icCls} tc-icon">${icon}</span>
     <div class="tc-meta">
-      <span class="tc-name">Generated Test</span>
+      <span class="tc-name">${esc(testTitle)}</span>
       <span class="tc-file">${esc(fileRef)}</span>
     </div>
     <span class="tc-badge">${esc(project)}</span>
@@ -407,8 +430,9 @@ function buildHTML(data) {
   <div class="tc-body" id="TB${idx}">
     <div class="det-hdr">
       <div>
-        <h2 class="det-title">Generated Test</h2>
+        <h2 class="det-title">${esc(testTitle)}</h2>
         <span class="det-file">${esc(fileRef)}</span>
+        ${notesHtml}
       </div>
       <div class="det-right">
         <span class="tc-badge">${esc(project)}</span>
@@ -479,6 +503,10 @@ a:hover{text-decoration:underline}
 .tc-icon{font-size:15px;flex-shrink:0;width:18px;text-align:center}
 .tc-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .tc-name{font-weight:600;font-size:14px;color:#cdd6f4}
+.tc-notes{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.tc-note{font-size:12px;color:#a6adc8;background:#1e1e2e;border-left:3px solid #6c7086;padding:4px 8px;border-radius:3px}
+.tc-note-issue{border-left-color:#f9e2af;color:#f9e2af}
+.tc-note-cleanup{border-left-color:#f38ba8;color:#f38ba8}
 .tc-file{font-size:11px;color:#6c7086}
 .tc-badge{background:#1a3a5c;color:#89b4fa;font-size:11px;font-weight:700;
   padding:2px 8px;border-radius:12px;flex-shrink:0}
@@ -656,8 +684,8 @@ function setTab(t,btn){
 function doSearch(q){
   var lq=q.toLowerCase();
   document.querySelectorAll('.test-card').forEach(function(c){
-    var f=c.querySelector('.tc-file');
-    var txt=f?f.textContent:'';
+    var f=c.querySelector('.tc-file'), n=c.querySelector('.tc-name');
+    var txt=(n?n.textContent:'')+' '+(f?f.textContent:'');
     c.style.display=(!lq||txt.toLowerCase().includes(lq))?'':'none';
   });
 }

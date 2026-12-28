@@ -22,7 +22,7 @@ npm run test:rbac        # RBAC suite, one worker
 |---|---|
 | `tests/` | Test specs |
 | `playwright.config.js` | Playwright project config (reporters, timeouts, browser) |
-| `global-teardown.js` | Builds a self-contained HTML report into `Reports/` after each run |
+| `report-reporter.js`, `report-builder.js` | Build a self-contained HTML report into `Reports/` after each run and open it in Chrome (`PW_REPORT_OPEN=0` to skip) |
 | `slack-layout.js` | Slack message layout for the Slack reporter (set `SLACK_WEBHOOK_URL` to enable) |
 
 ## RBAC suite
@@ -49,3 +49,36 @@ Tests that need users, groups or classes create throwaway ones (`User B's addres
 - Failures for open bugs, noted on each test as an `issue` annotation: OC_TC_05, 06, 11, 15, 36, 37, 38, 58, 64, 67, 70,
   77, 78, 86, and the Print / Screenshot / Screenshare / Watermark tests in OC_TC_79.
 - OC_TC_39 makes a throwaway account Super Admin to check that User B cannot demote, revoke or delete it.
+
+## Quote Builder: My Bids and All Bids
+
+`tests/Quote Builder/` automates the `QuoteBuilder_Testcases` tab of the `HLLandscapes_MyBids_AllBids_TestCases` sheet:
+HL_TC_01 to HL_TC_26 in `My Bid/`, HL_TC_27 to HL_TC_48 in `All Bid/`. One file per sheet row, named after the row's
+Test Case Name; test titles start with the sheet ID. Shared steps (login, list, search, filter, test data) are in
+`tests/Quote Builder/bids-helpers.js`.
+
+Needs `HL_BASE_URL`, `HL_USER_EMAIL` and `HL_USER_PASSWORD` in `.env` (the HL Landscapes estimator).
+
+```bash
+npm run test:bids            # both lists, one worker
+npm run test:my-bids         # My Bids only
+npm run test:all-bids        # All Bids only
+npm run test:bids:headed     # with the browser visible
+npx playwright test -g "HL_TC_01 " --headed   # one case (keep the space after the number)
+```
+
+Run the suite with one worker: some cases compare totals and stage counts before and after a change.
+
+### Test data
+
+Cases that need a bid of their own create a tender in Opportunity named `HL_QA_AUTO_<case>_<time>`, accept it and assign
+it to the login user, and archive it (with any duplicate) at the end, also when the test fails. Archived tenders can be
+restored from Archive for 90 days. No contractor, project or price is ever saved.
+
+### Expected skips and failures
+
+- Fail on open bugs (noted on each test as an `issue` annotation): HL_TC_03 (HL_BUG_03), HL_TC_04 (HL_BUG_04),
+  HL_TC_05 and HL_TC_30 (HL_BUG_02), HL_TC_10 and HL_TC_33 (HL_BUG_05), HL_TC_17 and HL_TC_40 (HL_BUG_01).
+- Skip: HL_TC_25 and HL_TC_47 until there are more than 100 bids; HL_TC_26 and HL_TC_48 until a second estimator is
+  set in `HL_USER2_EMAIL` / `HL_USER2_PASSWORD`.
+- HL_TC_22 is partial, as in the sheet: it checks the Create project form but does not save it.

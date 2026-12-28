@@ -8,7 +8,12 @@
     "report:list": "node -e \"const fs=require('fs');const path=require('path');const reportDir=path.join(__dirname,'Reports');const files=fs.readdirSync(reportDir).filter(f=>f.endsWith('.html')).sort();console.log('Saved reports:');files.forEach((f,i)=>console.log((i+1)+'.  Reports/'+f));\"",
     "test:rbac": "playwright test tests/RBAC --workers=1 --timeout=900000",
     "test:rbac:headed": "playwright test tests/RBAC --workers=1 --timeout=900000 --headed",
-    "test:rbac:list": "playwright test tests/RBAC --list"
+    "test:rbac:list": "playwright test tests/RBAC --list",
+    "test:bids": "playwright test \"tests/Quote Builder\" --workers=1",
+    "test:bids:headed": "playwright test \"tests/Quote Builder\" --workers=1 --headed",
+    "test:my-bids": "playwright test \"tests/Quote Builder/My Bid\" --workers=1",
+    "test:all-bids": "playwright test \"tests/Quote Builder/All Bid\" --workers=1",
+    "test:bids:list": "playwright test \"tests/Quote Builder\" --list"
   },
   "keywords": [],
   "author": "",
